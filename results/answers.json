@@ -1,0 +1,197 @@
+{
+  "Q01": {
+    "sql": "SELECT COUNT(*) AS delivered_orders FROM orders;",
+    "rows": [
+      {
+        "delivered_orders": 316981
+      }
+    ]
+  },
+  "Q02": {
+    "sql": "SELECT city, ROUND(SUM(gmv-refund),2) AS net_gmv,\n       RANK() OVER (ORDER BY SUM(gmv-refund) DESC) AS rank\nFROM launch_orders GROUP BY city ORDER BY rank;",
+    "rows": [
+      {
+        "city": "Bengaluru",
+        "net_gmv": 32123771.74,
+        "rank": 1
+      },
+      {
+        "city": "Mumbai",
+        "net_gmv": 29164027.49,
+        "rank": 2
+      },
+      {
+        "city": "Gurugram",
+        "net_gmv": 17017372.66,
+        "rank": 3
+      },
+      {
+        "city": "Hyderabad",
+        "net_gmv": 16815852.52,
+        "rank": 4
+      }
+    ]
+  },
+  "Q03": {
+    "sql": "SELECT SUM(period='Night') AS night_orders, COUNT(*) AS total_orders,\n       100.0*SUM(period='Night')/COUNT(*) AS night_share_pct FROM launch_orders;",
+    "rows": [
+      {
+        "night_orders": 29343,
+        "total_orders": 173726,
+        "night_share_pct": 16.890390615107
+      }
+    ]
+  },
+  "Q04": {
+    "sql": "SELECT period, COUNT(*) AS orders, AVG(gmv) AS aov\nFROM launch_orders GROUP BY period ORDER BY period;",
+    "rows": [
+      {
+        "period": "Day",
+        "orders": 144383,
+        "aov": 575.300770727856
+      },
+      {
+        "period": "Night",
+        "orders": 29343,
+        "aov": 475.07597246362
+      }
+    ]
+  },
+  "Q05": {
+    "sql": "SELECT period, SUM(on_time) AS on_time_orders, COUNT(*) AS orders,\n       100.0*AVG(on_time) AS on_time_pct\nFROM launch_orders GROUP BY period ORDER BY period;",
+    "rows": [
+      {
+        "period": "Day",
+        "on_time_orders": 96136,
+        "orders": 144383,
+        "on_time_pct": 66.584016123782
+      },
+      {
+        "period": "Night",
+        "on_time_orders": 23566,
+        "orders": 29343,
+        "on_time_pct": 80.312169853117
+      }
+    ]
+  },
+  "Q06": {
+    "sql": "WITH a AS (\n  SELECT period, COUNT(*) AS orders, SUM(revenue) AS revenue,\n         SUM(rider_cost) AS rider_cost, SUM(packaging) AS packaging,\n         SUM(base_cm) AS base_cm FROM launch_orders GROUP BY period\n), b AS (SELECT SUM(fixed_cost) AS cost FROM store_nights)\nSELECT period, orders, revenue, rider_cost, packaging,\n       CASE WHEN period='Night' THEN cost ELSE 0 END AS fixed_cost,\n       base_cm-CASE WHEN period='Night' THEN cost ELSE 0 END AS total_cm,\n       (base_cm-CASE WHEN period='Night' THEN cost ELSE 0 END)/orders AS cm_per_order\nFROM a CROSS JOIN b ORDER BY period;",
+    "rows": [
+      {
+        "period": "Day",
+        "orders": 144383,
+        "revenue": 20067264.7592,
+        "rider_cost": 5026270.0,
+        "packaging": 1010681.0,
+        "fixed_cost": 0.0,
+        "total_cm": 14030313.7592,
+        "cm_per_order": 97.174277852656
+      },
+      {
+        "period": "Night",
+        "orders": 29343,
+        "revenue": 3336581.5704,
+        "rider_cost": 1701894.0,
+        "packaging": 205401.0,
+        "fixed_cost": 2060800.0,
+        "total_cm": -631513.4295999999,
+        "cm_per_order": -21.521774515217
+      }
+    ]
+  },
+  "Q07": {
+    "sql": "WITH a AS (\n SELECT city,COUNT(*) AS orders,SUM(base_cm) AS base_cm\n FROM launch_orders WHERE period='Night' GROUP BY city\n), b AS (SELECT city,SUM(fixed_cost) AS fixed_cost FROM store_nights GROUP BY city)\nSELECT a.city,orders,base_cm,fixed_cost,(base_cm-fixed_cost)/orders AS cm_per_order\nFROM a JOIN b USING(city) ORDER BY cm_per_order;",
+    "rows": [
+      {
+        "city": "Hyderabad",
+        "orders": 5061,
+        "base_cm": 251303.8256,
+        "fixed_cost": 515200.0,
+        "cm_per_order": -52.143089191859
+      },
+      {
+        "city": "Gurugram",
+        "orders": 5239,
+        "base_cm": 249820.0482,
+        "fixed_cost": 515200.0,
+        "cm_per_order": -50.654695896163
+      },
+      {
+        "city": "Mumbai",
+        "orders": 8973,
+        "base_cm": 430778.4194,
+        "fixed_cost": 515200.0,
+        "cm_per_order": -9.408400824696
+      },
+      {
+        "city": "Bengaluru",
+        "orders": 10070,
+        "base_cm": 497384.2772,
+        "fixed_cost": 515200.0,
+        "cm_per_order": -1.76918796425
+      }
+    ]
+  },
+  "Q08": {
+    "sql": "WITH a AS (\n SELECT customer_id,COUNT(*) AS n FROM launch_orders\n WHERE period='Night' GROUP BY customer_id\n)\nSELECT COUNT(*) AS night_customers,SUM(n>=2) AS repeat_customers,\n       100.0*AVG(n>=2) AS repeat_rate_pct FROM a;",
+    "rows": [
+      {
+        "night_customers": 8968,
+        "repeat_customers": 7687,
+        "repeat_rate_pct": 85.71587867975
+      }
+    ]
+  },
+  "Q09": {
+    "sql": "SELECT period,SUM(gmv) AS gmv,SUM(refund) AS refunded_gmv,\n       100.0*SUM(refund)/SUM(gmv) AS refund_rate_pct\nFROM launch_orders GROUP BY period ORDER BY period;",
+    "rows": [
+      {
+        "period": "Day",
+        "gmv": 83063651.18,
+        "refunded_gmv": 1503782.75,
+        "refund_rate_pct": 1.810398084646
+      },
+      {
+        "period": "Night",
+        "gmv": 13940154.26,
+        "refunded_gmv": 378998.28,
+        "refund_rate_pct": 2.718752410707
+      }
+    ]
+  },
+  "Q10": {
+    "sql": "SELECT value AS duplicate_rows_removed FROM audit WHERE metric='duplicate_rows';",
+    "rows": [
+      {
+        "duplicate_rows_removed": 3702
+      }
+    ]
+  },
+  "Q11": {
+    "sql": "SELECT value AS raw_utc_rows FROM audit WHERE metric='raw_utc_rows';",
+    "rows": [
+      {
+        "raw_utc_rows": 102224
+      }
+    ]
+  },
+  "Q12": {
+    "sql": "WITH n AS (\n SELECT customer_id,COUNT(*) AS orders FROM launch_orders\n WHERE period='Night' GROUP BY customer_id\n), a AS (\n SELECT experiment_group,COUNT(*) AS assigned_users,SUM(COALESCE(n.orders,0)) AS night_orders,\n        AVG(COALESCE(n.orders,0)*1.0) AS orders_per_user\n FROM assignment LEFT JOIN n USING(customer_id) GROUP BY experiment_group\n), b AS (\n SELECT MAX(CASE WHEN experiment_group='control' THEN orders_per_user END) AS control_mean FROM a\n)\nSELECT a.*,100.0*(orders_per_user/control_mean-1) AS lift_vs_control_pct\nFROM a CROSS JOIN b ORDER BY experiment_group;",
+    "rows": [
+      {
+        "experiment_group": "control",
+        "assigned_users": 20902,
+        "night_orders": 13589,
+        "orders_per_user": 0.650129174242,
+        "lift_vs_control_pct": 0.0
+      },
+      {
+        "experiment_group": "free_delivery",
+        "assigned_users": 21098,
+        "night_orders": 15754,
+        "orders_per_user": 0.746705848896,
+        "lift_vs_control_pct": 14.854997818945
+      }
+    ]
+  }
+}
