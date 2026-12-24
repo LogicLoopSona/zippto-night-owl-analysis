@@ -24,6 +24,10 @@ def load():
 daily,answers,audit=load()
 def ans(n): return pd.DataFrame(answers[f"Q{n:02}"]["rows"])
 def money(x): return f"₹{x:,.2f}"
+def compact_money(x):
+    if abs(x)>=100000: return f"₹{x/100000:,.2f}L"
+    if abs(x)>=1000: return f"₹{x/1000:,.2f}k"
+    return money(x)
 def pct(x): return f"{x:.2f}%"
 def ratio(a,b): return a/b if b else 0
 def summary(df, group):
@@ -53,7 +57,7 @@ a,b,c,d=st.columns(4)
 a.metric("Night orders",f"{int(night.orders):,}",f"{ratio(night.orders,night.orders+day.orders)*100:.2f}% share",delta_color="off")
 b.metric("Night CM / order",money(night.cm_per_order),money(night.cm_per_order-day.cm_per_order)+" vs day",delta_color="off")
 c.metric("Night on-time",pct(night.on_time_pct),f"{night.on_time_pct-day.on_time_pct:+.2f} pp vs day")
-d.metric("Night contribution",money(night.total_cm),delta_color="off")
+d.metric("Night contribution",compact_money(night.total_cm),help=f"Exact total: {money(night.total_cm)}. L = lakh; k = thousand.")
 t1,t2,t3,t4,t5=st.tabs(["Executive overview","City economics","Service & retention","Experiment","12 answers & audit"])
 with t1:
     st.subheader("Night volume and unit economics")
