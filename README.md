@@ -10,6 +10,10 @@
 - Free delivery: 14.85% higher night orders per assigned user (not proof of profit).
 - Recommendation: hold expansion, controlled Bengaluru pilot and investigate store-night footprint.
 
+## Live dashboard
+
+[Open Zippto Night Owl](https://zippto-night-owl-intelligence.streamlit.app/) — deployed on Streamlit Community Cloud. Public sharing enabled; city and date filters tested against the full cohort.
+
 ## Deliverables
 
 - [Full PDF report with one-page CFO memo and all 12 SQL answers](report/Zippto_Night_Owl_Report.pdf)
